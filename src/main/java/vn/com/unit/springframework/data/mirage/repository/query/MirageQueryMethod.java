@@ -26,6 +26,7 @@ import org.springframework.data.util.TypeInformation;
 import org.springframework.data.projection.ProjectionFactory;
 import org.springframework.data.repository.core.RepositoryMetadata;
 import org.springframework.data.repository.query.Parameters;
+import org.springframework.data.repository.query.ParametersSource;
 import org.springframework.data.repository.query.QueryMethod;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
@@ -67,13 +68,7 @@ public class MirageQueryMethod extends QueryMethod {
 	 * @since 0.1
 	 */
 	public MirageQueryMethod(Method method, RepositoryMetadata metadata, ProjectionFactory factory) {
-		 super(method,
-		          metadata,
-		          factory,
-		          source -> new ChunkableSupportedParameters(
-		                  source.getMethod(),
-		                  TypeInformation.of(metadata.getReturnedDomainClass(method))
-		          ));
+		super(method, metadata, factory);
 
 		this.method = method;
 		this.metadata = metadata;
@@ -83,6 +78,17 @@ public class MirageQueryMethod extends QueryMethod {
 				String.format(Locale.ENGLISH, "Modifying method must not contain %s!", Parameters.TYPES));
 	}
 	
+	/**
+	 * Creates {@link ChunkableSupportedParameters}.
+	 * <p>
+	 * Overrides the hook instead of using the 4-argument {@link QueryMethod} constructor, which only exists
+	 * in Spring Data Commons 3.5+. This keeps the library binary compatible with Spring Data Commons 3.4.x and 3.5.x.
+	 */
+	@Override
+	protected Parameters<?, ?> createParameters(ParametersSource parametersSource) {
+		return new ChunkableSupportedParameters(parametersSource);
+	}
+
 	/**
 	 * Retunrs as {@link Method}.
 	 * 

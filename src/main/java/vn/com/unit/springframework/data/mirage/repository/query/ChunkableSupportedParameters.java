@@ -22,6 +22,7 @@ import java.util.stream.IntStream;
 import org.springframework.core.MethodParameter;
 import org.springframework.data.util.TypeInformation;
 import org.springframework.data.repository.query.Parameters;
+import org.springframework.data.repository.query.ParametersSource;
 
 import vn.com.unit.sparwings.spring.data.chunk.Chunkable;
 
@@ -44,6 +45,22 @@ public class ChunkableSupportedParameters
 	 *
 	 * @param method must not be {@literal null}.
 	 */
+	/**
+	 * Creates a new {@link ChunkableSupportedParameters} instance from the given {@link ParametersSource}.
+	 * <p>
+	 * Uses the {@link Parameters} constructor that computes the special parameter indexes (pageable, sort, ...)
+	 * correctly. The {@code Parameters(List)} constructor only suits sub-lists: it re-evaluates the indexes on
+	 * every element, so a normal parameter declared after a {@code Pageable} resets the pageable index to -1.
+	 *
+	 * @param parametersSource must not be {@literal null}.
+	 */
+	public ChunkableSupportedParameters(ParametersSource parametersSource) {
+		super(parametersSource,
+				parameter -> new ChunkableSupportedParameter(parameter, parametersSource.getDomainTypeInformation()));
+		this.chunkableIndex = findChunkableIndex(parametersSource.getMethod());
+		this.domainType = parametersSource.getDomainTypeInformation();
+	}
+
 	public ChunkableSupportedParameters(Method method, TypeInformation<?> domainType) {
 		super(initializeParameters(method, domainType));
 		this.chunkableIndex = findChunkableIndex(method);

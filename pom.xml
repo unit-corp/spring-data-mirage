@@ -116,6 +116,8 @@
 		<dependency>
 			<groupId>org.springframework.data</groupId>
 			<artifactId>spring-data-commons</artifactId>
+			<!-- Version is supplied by the consuming project (Spring Boot BOM), not by this library -->
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>vn.com.unit.spar-wings</groupId>
